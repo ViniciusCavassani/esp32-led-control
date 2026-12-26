@@ -1,31 +1,32 @@
 # Controle de LED com ESP32 e dois botões
 
-Exemplo básico de leitura de botões e controle de uma saída digital. O primeiro botão liga o LED e o segundo desliga.
+[English](README.en.md) · [Sketch](sketch_mar24a.ino) · [Imagem do circuito](Captura%20de%20tela%202026-03-24%20080726.png)
 
-## Pinos usados
+Neste exercício, um botão liga o LED e outro o desliga. O que acontece se os dois forem pressionados juntos? O ESP32 lê o comando de ligar primeiro e o de desligar em seguida. Se ambas as leituras forem altas no mesmo ciclo, a segunda escrita prevalece.
 
-| Função | GPIO |
-|---|---:|
-| LED | 2 |
-| Botão para ligar | 5 |
-| Botão para desligar | 4 |
+## Tabela de estados
 
-Use um resistor adequado em série com o LED. Os pinos dos botões estão configurados como `INPUT`; o circuito precisa fornecer um nível lógico definido quando cada botão está solto e pressionado. Confira o esquema antes de montar.
+| GPIO 5 · ligar | GPIO 4 · desligar | LED no fim do ciclo |
+| --- | --- | --- |
+| 0 | 0 | Mantém o estado anterior |
+| 1 | 0 | Aceso |
+| 0 | 1 | Apagado |
+| 1 | 1 | Apagado |
 
-## Como funciona
+Os valores representam níveis lógicos lidos pelo programa. O LED está associado ao GPIO 2. O sketch usa dois testes independentes e aguarda 200 ms depois de desligar o LED. Essa pausa também ocorre se o botão de desligar permanecer pressionado. Ela não trata integralmente o ruído dos botões.
 
-O programa lê os dois botões continuamente com `digitalRead()`. Quando o botão no GPIO 5 é detectado em nível alto, o LED do GPIO 2 acende. Quando o botão no GPIO 4 é detectado em nível alto, o LED apaga.
+## Registro do circuito
 
-Se os dois botões estiverem em nível alto na mesma iteração, o programa executa primeiro o comando de ligar e depois o de desligar. O LED termina a iteração apagado.
+![Imagem original da placa ESP32 com dois botões e um LED](Captura%20de%20tela%202026-03-24%20080726.png)
 
-O código inclui um atraso de 200 ms depois do comando de desligar. A leitura não implementa tratamento completo de ruído ou debounce.
+A imagem registra o estudo inicial. Confira as ligações antes de reproduzir o circuito. O LED externo precisa de um resistor em série adequado. Como os botões estão configurados em `INPUT`, cada entrada deve ter um nível definido também quando estiver solta. A tabela presume 0 em repouso e 1 quando pressionado.
 
-## Circuito
+## Conferir o comportamento
 
-<img width="590" height="578" alt="Esquema do circuito de controle de LED" src="https://github.com/user-attachments/assets/9b1968c9-d41b-4866-aee0-2ac8dc6c43f0" />
+1. Abra [sketch_mar24a.ino](sketch_mar24a.ino) na Arduino IDE. Se a IDE pedir uma pasta com o mesmo nome do sketch, aceite criá-la na cópia local.
+2. Selecione a placa e a porta, confira o circuito e verifique a compilação antes de enviar.
+3. Pressione apenas o botão de ligar e solte. Verifique se o LED permanece aceso.
+4. Pressione os dois botões, solte e observe o estado final. Considere a ordem de soltura ao interpretar o resultado.
+5. Teste o botão de desligar isoladamente e compare com a tabela.
 
-## Executar
-
-1. Abra `sketch_mar24a.ino` na Arduino IDE.
-2. Selecione uma placa ESP32 compatível e a porta correta.
-3. Confira o circuito e envie o programa.
+A tabela foi deduzida do código. Leituras de bancada e medições de ruído ainda não estão documentadas.
